@@ -75,3 +75,35 @@ func TestGenerateErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestResolveCharset(t *testing.T) {
+	cases := []struct {
+		name    string
+		input   string
+		want    string
+		wantErr bool
+	}{
+		{name: "lower name", input: "lower", want: "abcdefghijklmnopqrstuvwxyz"},
+		{name: "digits name", input: "digits", want: "0123456789"},
+		{name: "literal", input: "abc123", want: "abc123"},
+		{name: "empty", input: "", wantErr: true},
+		{name: "spaces", input: "a b", wantErr: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := ResolveCharset(tc.input)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("expected an error for %q", tc.input)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
